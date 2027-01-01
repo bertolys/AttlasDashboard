@@ -25,7 +25,7 @@ if (!w.customStrategies.some((s) => s.type === STRATEGY_TYPE)) {
     strategyType: "dashboard",
     name: "ATLAS Home",
     description: "Attention-first house dashboard with rooms, alerts and cameras.",
-    documentationURL: "https://github.com/robman2026/AttlasDashboard",
+    documentationURL: "https://github.com/bertolys/AttlasDashboard",
   });
 }
 
