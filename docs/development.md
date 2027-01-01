@@ -12,6 +12,7 @@ Requirements: Node.js 22.18 or newer (the docs generator imports TypeScript dire
 | `npm run typecheck` | TypeScript check |
 | `npm run harness` | Local preview of `dist/` with the demo house: `/dev/harness.html?view=home` (also `alerts`, `rooms`, `floor-first`, `room-office`, ...). Own cards render as placeholder boxes, except custom cards defined on the page (the bundled remote and laundry card), which render for real |
 | `npm run screenshots` | Regenerate `docs/screenshots/*.jpg` (needs Playwright + Chromium) |
+| `npm run check` | Behaviour checks of the built `dist/` against the demo house (`dev/checks/*.check.mjs`, needs Playwright + Chromium). `npm run check -- doors` runs only the files whose name contains "doors" |
 
 `dist/` is committed on purpose: HACS installs from it. CI fails if `dist/`, generated icons or `docs/configuration.md` are out of date.
 
@@ -35,6 +36,7 @@ Documentation is part of every change, in the same commit or PR:
 | UI | `npm run screenshots`, commit the images |
 | Install, features | `README.md` |
 | Tooling | `docs/development.md` |
+| Behaviour | a check in `dev/checks/`, then `npm run check` |
 
 ## Privacy
 

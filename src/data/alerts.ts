@@ -3,7 +3,7 @@
 import type { AtlasConfig } from "../config/types";
 import type { HomeAssistant } from "./hass";
 import { domainOf, friendlyName, isInvalid, isOpen, num, stateObj, formatState } from "./hass";
-import { deviceName, mappedEntities, roomOfEntity } from "./model";
+import { deviceName, isNormallyOpen, mappedEntities, roomOfEntity } from "./model";
 import { readIncidentReport } from "./incidents";
 import { type ForecastMap, SEVERE_CONDITIONS, WET_CONDITIONS, conditionLabel, fcKey, forecastHasPrecip } from "./weather";
 
@@ -76,7 +76,7 @@ export const evaluateAlerts = (hass: HomeAssistant, c: AtlasConfig, forecasts: F
   const doors = (ids: string[] | undefined, severity: Severity) => {
     for (const id of ids ?? []) {
       const s = stateObj(hass, id);
-      if (!isOpen(s)) continue;
+      if (!isOpen(s) || isNormallyOpen(c, id)) continue;
       const room = roomOfEntity(c, id);
       out.push({ id: `door-${id}`, severity, title: `${room ? `${room.name} ` : ""}${label(id).toLowerCase()} open`,
         meta: `${friendlyName(hass, id)}${room ? ` · ${room.name}` : ""}`,

@@ -55,6 +55,7 @@ Each screen is a real HA view, so the browser back button and deep links work (e
 | `src/ui/views/*.ts` | Home, Alerts, Rooms, Room, Energy renderers |
 | `src/ui/devices.ts` | Device tile icon, state kind, text, tap action, cover control rules |
 | `src/ui/views/lights.ts` | Lights page: rooms grouped by floor, tap / hold / drag-to-dim tiles |
+| `dev/checks/` | Behaviour checks (`npm run check`): `run.mjs` is the runner, one `*.check.mjs` per topic |
 | `src/ui/views/security.ts` | Security page: alarm modes, doors and windows, locks, motion, all cameras; `cameraStill` also used by Home |
 | `src/ui/views/presence.ts` | Presence chips on Home (`entities.persons`) |
 | `src/ui/views/system.ts` | System page: log report, updates, unavailable devices, HA links, `layout.system_cards` |
@@ -115,6 +116,7 @@ Glass falls back to the solid card colour when `backdrop-filter` is not supporte
 | `button.press`, `input_button.press`, `script.turn_on` (entity target) | Device tile `tap: press`; Wake PC quick action | core `button/const.py`, `button/services.py`, `input_button/const.py`, `input_button/services.py`, `script/const.py`, `script/services.py` (dev branch, 2026-11-15) |
 | Button / input_button state: last press as ISO timestamp, `unknown` before the first press, restored after restart | "Never pressed" on device tiles | core `button/entity.py` (`state`, `__last_pressed_isoformat`), `input_button/entity.py` (inherits `ButtonEntity`); home-assistant.io `source/_integrations/button.markdown` (2026-11-15) |
 | `lock.lock` / `lock.unlock` (entity target, optional `code`); lock states `locked`, `locking`, `unlocked`, `unlocking`, `open`, `opening`, `jammed`; `code_format` attribute when a code is needed | Vehicle card Lock / Unlock (code locks open the HA dialog) | home-assistant.io `source/_integrations/lock.markdown`, `source/_actions/lock.lock.markdown`, `lock.unlock.markdown` (2026-11-15) |
+| `binary_sensor` device classes `motion` and `occupancy`: `on` = Detected, `off` = Clear; `presence`: `on` = Home, `off` = Away | Occupied label on room tiles and in the status strip | home-assistant.io `source/_integrations/binary_sensor.markdown` (commit 415809f, 2026-12-31) |
 | `binary_sensor` device class `lock`: `on` = unlocked, `off` = locked | Vehicle doors status without a lock entity | home-assistant.io `source/_integrations/binary_sensor.markdown` (2026-11-15) |
 | `device_tracker` state: zone name, `home`, `not_home` | Vehicle location | home-assistant.io `source/_integrations/device_tracker.markdown` (2026-11-15) |
 | Timestamp sensor state: ISO date-time in UTC | Vehicle last update | home-assistant.io `source/_integrations/sensor.markdown` (2026-11-15) |

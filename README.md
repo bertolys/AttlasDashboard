@@ -14,8 +14,8 @@ Screenshots show the fictional demo house (`src/config/preset-demo.ts`) with moc
 ## Features
 
 - **Home:** time-aware greeting with heat pump reading and alarm state, attention banner (critical / warning / info), 8 photo room tiles, quick actions (Arm away, Garage, Lights off with confirmation, Wake PC), climate ring, energy flow, security with live 16:9 camera stills.
-- **Alerts:** grouped by severity. Rules for temperature limits with hysteresis, doors, unavailable devices, incident report, mailbox, updates. Unknown or unavailable is never treated as clear. Details: [docs/alerts.md](docs/alerts.md).
-- **Rooms:** floors (+2 to -1) with room count, typical temperature and alert count; room tiles per floor.
+- **Alerts:** grouped by severity. Rules for temperature limits with hysteresis, doors (with a list for doors that normally stand open), unavailable devices, incident report, mailbox, updates. Unknown or unavailable is never treated as clear. Details: [docs/alerts.md](docs/alerts.md).
+- **Rooms:** floors (+2 to -1) with room count, typical temperature and alert count; room tiles per floor, with an **Occupied** label while a motion or presence sensor of the room detects someone.
 - **Security:** alarm with the arm modes the panel supports and Disarm (asks first, code panels use the HA dialog), doors and windows (open first), locks, motion, all cameras as stills.
 - **System:** log analyzer report (severity, detail, recommendation), available updates, unavailable devices, links to Settings, Logs, Repairs and Updates, your own cards.
 - **Own cards on Home:** any Lovelace cards below the Home grid (`layout.home_cards`).

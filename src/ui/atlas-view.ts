@@ -103,6 +103,7 @@ export class AtlasView extends LitElement {
       ...(c.alerts?.temperature_rules ?? []).map((r) => r.entity),
       ...(c.alerts?.exterior_doors ?? []),
       ...(c.alerts?.interior_doors ?? []),
+      ...(c.alerts?.normally_open_doors ?? []),
       ...(c.alerts?.critical ?? []),
       ...[c.alerts?.mailbox, c.alerts?.mailbox_ack].filter((x): x is string => !!x),
       ...(c.entities?.exclude_lights ?? []),
@@ -117,6 +118,7 @@ export class AtlasView extends LitElement {
       ...rooms(c).flatMap((r) => [
         ...(r.climate_extra ?? []).map((d) => d.entity),
         ...(r.light_entities ?? []),
+        ...(r.occupancy_entities ?? []),
         ...(r.automations ?? []),
         r.printer_status, r.printer_progress, r.printer_remaining, r.printer_nozzle, r.printer_bed,
         r.printer_chamber, r.printer_light, r.printer_picture,

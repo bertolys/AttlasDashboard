@@ -120,8 +120,16 @@ export const hasSecurity = (c: AtlasConfig): boolean =>
   !!c.entities?.alarm ||
   !!c.alerts?.exterior_doors?.length ||
   !!c.alerts?.interior_doors?.length ||
+  !!c.alerts?.normally_open_doors?.length ||
   houseCameraGroups(c).length > 0 ||
   rooms(c).some((r) => !!r.car_lock || (r.devices ?? []).some((d) => ["binary_sensor", "cover", "lock"].includes(d.entity.split(".")[0])));
+
+/**
+ * A door whose normal state is open (alerts.normally_open_doors): open raises no alert, keeps
+ * the tile neutral and is not counted as open. An exterior door always keeps its warning.
+ */
+export const isNormallyOpen = (c: AtlasConfig, id: string): boolean =>
+  !!c.alerts?.normally_open_doors?.includes(id) && !c.alerts?.exterior_doors?.includes(id);
 
 /** Light entities in rooms, minus excluded status LEDs. */
 export const roomLights = (c: AtlasConfig): string[] => [...new Set(rooms(c).flatMap((r) => roomLightEntities(c, r)))];

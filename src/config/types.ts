@@ -48,6 +48,7 @@ export interface AlertsConfig {
   temperature_rules?: TemperatureRule[];
   exterior_doors?: string[]; // warning when open
   interior_doors?: string[]; // info when open
+  normally_open_doors?: string[]; // open is their normal state: no alert, neutral tile, not counted as open (exterior_doors win)
   critical?: string[]; // real detectors (leak, smoke): critical when on
   mailbox?: string;
   mailbox_ack?: string; // optional input_boolean: alert stays until turned off
@@ -116,6 +117,7 @@ export interface RoomConfig {
   show_camera?: boolean; // default true; false hides the whole camera section
   cards?: CardConfig | CardConfig[]; // own cards below the Devices card (e.g. washer, dryer); one card or a list
   side_cards?: CardConfig | CardConfig[]; // own cards in the left column below the camera (e.g. a remote)
+  occupancy_entities?: string[]; // sensors that set the "Occupied" label; default: the room's motion / presence devices
   light_entities?: string[]; // what counts as this room's lights (light, switch, input_boolean); default: its light.* devices
   climate_extra?: DeviceConfig[]; // extra values in the Climate card (CO2, pressure, VOC, ...)
   automations?: string[]; // automation entities shown with on/off toggles

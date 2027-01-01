@@ -3,6 +3,7 @@ import type { CardConfig, RoomConfig } from "../../config/types";
 import type { Ctx } from "../context";
 import { num } from "../../data/hass";
 import { imageUrl, roomLightEntities, roomLightLevel } from "../../data/model";
+import { isMotion } from "../devices";
 import { glyph, icon } from "../icons";
 
 export const fmtTemp = (v?: number, unit = " °C") => (v === undefined ? "–" : `${v.toFixed(1)}${unit}`);
@@ -26,6 +27,18 @@ export const lightMood = (ctx: Ctx, r: RoomConfig) => {
   return { state, vars, text, ids };
 };
 
+/**
+ * The sensor that currently reports the room as occupied, if any: one of occupancy_entities,
+ * else of the room's motion / occupancy / presence devices, that is "on". Undefined means
+ * "no label" (no sensor, nothing detected, or unavailable), never "empty". Doors do not count.
+ */
+export const occupiedBy = (ctx: Ctx, r: RoomConfig): string | undefined => {
+  const ids = r.occupancy_entities?.length
+    ? r.occupancy_entities
+    : (r.devices ?? []).map((d) => d.entity).filter((id) => isMotion(ctx.hass.states[id]));
+  return ids.find((id) => ctx.hass.states[id]?.state === "on");
+};
+
 /** Photo room tile (Home grid and floor grid). */
 export const roomTile = (ctx: Ctx, r: RoomConfig, cls = "", extra?: string) => {
   const t = num(ctx.hass, r.temperature);
@@ -36,7 +49,7 @@ export const roomTile = (ctx: Ctx, r: RoomConfig, cls = "", extra?: string) => {
   const mood = img ? lightMood(ctx, r) : undefined;
   return html`<button class="tile ${cls} ${badge ? "alert" : ""} ${mood ? `mood ${mood.state}` : ""}" style=${mood?.vars ?? ""} aria-label="Open ${r.name}" @click=${() => ctx.openRoom(r)}>
     ${img ? html`<img src=${img} alt="" loading="lazy" />${mood ? html`<span class="glow"></span>` : nothing}<span class="shade"></span>` : nothing}
-    <span class="top">${icon(r.icon, 26)}<span class="tright">${mood ? html`<span class="lchip ${mood.state}" title="Room lights">${glyph("bulb", 13)}${mood.text}</span>` : nothing}${badge ? html`<span class="badge ${badge.severity === "critical" ? "critical" : ""}">${badge.text}</span>` : nothing}</span></span>
+    <span class="top">${icon(r.icon, 26)}<span class="tright">${occupiedBy(ctx, r) ? html`<span class="lchip occ ${mood && badge ? "tight" : ""}" title="Occupied" aria-label="Occupied">${glyph("motion", 13)}<span>Occupied</span></span>` : nothing}${mood ? html`<span class="lchip ${mood.state}" title="Room lights">${glyph("bulb", 13)}${mood.text}</span>` : nothing}${badge ? html`<span class="badge ${badge.severity === "critical" ? "critical" : ""}">${badge.text}</span>` : nothing}</span></span>
     <span class="bot">
       <span class="info">
         <span class="name">${r.name}</span>

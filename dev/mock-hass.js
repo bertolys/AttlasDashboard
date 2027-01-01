@@ -91,7 +91,7 @@ th("guest_room", 23.4, 50); contact("binary_sensor.guest_room_window", false, "w
 // Ground floor
 th("living_room", 23.2, 46); cam("camera.living_room", "Living room camera", "living.jpg");
 contact("binary_sensor.living_room_window_left", false, "window"); contact("binary_sensor.living_room_window_right", false, "window");
-motion("binary_sensor.living_room_presence", false, "occupancy"); add("light.tv_backlight", "off", { supported_color_modes: ["rgb"] }); add("media_player.living_room_tv", "on", { friendly_name: "Living room TV", app_name: "YouTube", source: "YouTube", source_list: ["HDMI 1", "Live TV", "Netflix", "YouTube"], volume_level: 0.18, is_volume_muted: false });
+motion("binary_sensor.living_room_presence", true, "occupancy"); add("light.tv_backlight", "off", { supported_color_modes: ["rgb"] }); add("media_player.living_room_tv", "on", { friendly_name: "Living room TV", app_name: "YouTube", source: "YouTube", source_list: ["HDMI 1", "Live TV", "Netflix", "YouTube"], volume_level: 0.18, is_volume_muted: false });
 add("light.kitchen_cabinet_left", "on", { brightness: 255, supported_color_modes: ["brightness"] }); add("light.kitchen_cabinet_right", "on", { brightness: 255, supported_color_modes: ["brightness"] });
 motion("binary_sensor.kitchen_presence", false, "presence"); contact("binary_sensor.kitchen_window", false, "window");
 // Appliances (fictional, Home Connect style): oven heating, dishwasher ready

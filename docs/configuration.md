@@ -69,6 +69,7 @@ Editor tab: **Alerts**. Rules for the attention banner and Alerts view. See docs
 | `temperature_rules` | list |  | Temperature limits (warning). Warning above `above`, clears below `clear_below` (hysteresis). |
 | `exterior_doors` | list of entity (binary_sensor, cover) |  | Exterior doors (warning when open) |
 | `interior_doors` | list of entity (binary_sensor, cover) |  | Interior doors (info when open) |
+| `normally_open_doors` | list of entity (binary_sensor, cover) |  | Normally open doors (no alert). Doors that usually stand open, e.g. a room that is only closed while someone uses it. Open: no alert, no room badge, a neutral tile, and not counted as open on Security. Wins over Interior doors. A door that is also in Exterior doors keeps its warning. |
 | `critical` | list of entity (binary_sensor) |  | Critical detectors (leak, smoke). Critical when on. Warning when the detector itself is unavailable. |
 | `rain_windows` | list of entity (binary_sensor, cover) |  | Windows to close when it rains (warning). Warning when one is open while the weather is rainy, pouring, snowy, hail or a thunderstorm. With an hourly forecast, the rule waits until the current or next hour confirms precipitation (stops false alarms from a wrong rainy state). |
 | `rain_weather` | entity (weather) | entities.weather | Weather entity for the rain rule. Optional, e.g. a local weather service that reports rain more reliably. |
@@ -121,6 +122,7 @@ A list; each item has:
 | `camera_hq` | entity (camera) |  | Camera high quality stream. Optional, reserved for a quality switch. |
 | `camera_snapshot` | entity (camera) |  | Snapshot camera. Optional. Snapshot uses this entity's picture, else the live camera's. |
 | `camera_private` | boolean | false | Private camera. Stream hidden until the user taps Reveal. Off: the live stream starts (muted) as soon as the room opens. |
+| `occupancy_entities` | list of entity (binary_sensor) | the room's motion, occupancy and presence devices | Occupancy sensors. Sensors that show the Occupied label on the room tile and in the room's status strip while one of them is on. Empty: the motion, occupancy and presence sensors in the room's Devices. Set it to leave one out (e.g. a doorbell's person sensor) or to use a sensor without a tile. No sensor: no label. A door never sets it. |
 | `light_entities` | list of entity (light, switch, input_boolean) |  | Light entities. What counts as this room's lights for the photo effect, the Lights chip and Lights off, e.g. Tasmota relays (switch.*) that power lamps. Empty: the room's light.* devices, minus the excluded status LEDs. |
 | `climate_extra` | list |  | Extra climate values. More values in the Climate card, e.g. CO2, pressure, VOC. Each value opens its history. |
 | `appliances` | list |  | Appliances. Appliances card (oven, dishwasher, washer, dryer ..). Only the name is required; every other field adds its part of the tile. Controls and Stop appear while the appliance runs. |
@@ -395,6 +397,7 @@ strategy:
       - cover.garage_door
     interior_doors:
       - binary_sensor.office_door
+    normally_open_doors:
       - binary_sensor.bathroom_door
     critical: []
     mailbox: binary_sensor.mailbox
@@ -612,6 +615,8 @@ strategy:
       icon: door
       image: entrance.jpg
       camera: camera.doorbell
+      occupancy_entities:
+        - binary_sensor.entrance_motion
       devices:
         - entity: binary_sensor.front_door
           name: Front door

@@ -27,7 +27,9 @@ export const DEMO_PRESET: Omit<AtlasConfig, "type"> = {
   alerts: {
     temperature_rules: [{ entity: "sensor.server_room_temperature", above: 32, clear_below: 30, label: "Server room" }],
     exterior_doors: ["binary_sensor.basement_door", "binary_sensor.front_door", "cover.garage_door"],
-    interior_doors: ["binary_sensor.office_door", "binary_sensor.bathroom_door"],
+    interior_doors: ["binary_sensor.office_door"],
+    // Stands open unless someone is inside: open is normal, so no alert and a neutral tile.
+    normally_open_doors: ["binary_sensor.bathroom_door"],
     critical: [],
     mailbox: "binary_sensor.mailbox",
     rain_windows: ["binary_sensor.attic_window", "binary_sensor.kitchen_window", "binary_sensor.bathroom_skylight", "binary_sensor.hallway_skylight"],
@@ -150,6 +152,8 @@ export const DEMO_PRESET: Omit<AtlasConfig, "type"> = {
     },
     {
       id: "entrance", name: "Entrance", floor: "ground", icon: "door", image: "entrance.jpg", camera: "camera.doorbell",
+      // Without the doorbell's person sensor: someone outside does not occupy the entrance.
+      occupancy_entities: ["binary_sensor.entrance_motion"],
       devices: [
         { entity: "binary_sensor.front_door", name: "Front door" },
         { entity: "lock.front_door", name: "Front door lock" },

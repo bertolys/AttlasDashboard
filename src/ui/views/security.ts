@@ -6,7 +6,7 @@ import type { RoomConfig } from "../../config/types";
 import type { Ctx } from "../context";
 import type { HassEntity } from "../../data/hass";
 import { domainOf, formatState, isInvalid, isOpen, stateObj } from "../../data/hass";
-import { deviceName, houseCameraGroups, roomOfEntity, rooms } from "../../data/model";
+import { deviceName, houseCameraGroups, isNormallyOpen, roomOfEntity, rooms } from "../../data/model";
 import { glyphFor, isContact, isMotion } from "../devices";
 import { glyph, icon } from "../icons";
 import { timeAgo } from "../time";
@@ -98,28 +98,34 @@ export const securityContacts = (ctx: Ctx): string[] => {
   const fromRooms = rooms(ctx.config).flatMap((r) => (r.devices ?? []).map((d) => d.entity))
     .filter((id) => isContact(ctx.hass.states[id]) || domainOf(id) === "cover");
   const skip = new Set([a.mailbox].filter(Boolean));
-  return [...new Set([...(a.exterior_doors ?? []), ...(a.interior_doors ?? []), ...fromRooms])].filter((id) => !skip.has(id));
+  return [...new Set([...(a.exterior_doors ?? []), ...(a.interior_doors ?? []), ...(a.normally_open_doors ?? []), ...fromRooms])].filter((id) => !skip.has(id));
 };
 
-const rank = (s?: HassEntity) => (isInvalid(s) ? 1 : isOpen(s) ? 0 : 2);
+/** Contacts by state. A normally open door that is open is "normal", not "open". */
+export const contactState = (ctx: Ctx, id: string): "open" | "normal" | "closed" | "na" => {
+  const s = ctx.hass.states[id];
+  return isInvalid(s) ? "na" : !isOpen(s) ? "closed" : isNormallyOpen(ctx.config, id) ? "normal" : "open";
+};
+
+const RANK = { open: 0, na: 1, normal: 2, closed: 3 };
 
 const doorsCard = (ctx: Ctx) => {
   const ids = securityContacts(ctx);
   if (!ids.length) return nothing;
   const ext = new Set(ctx.config.alerts?.exterior_doors ?? []);
-  const sorted = [...ids].sort((x, y) => rank(ctx.hass.states[x]) - rank(ctx.hass.states[y]));
-  const open = ids.filter((id) => !isInvalid(ctx.hass.states[id]) && isOpen(ctx.hass.states[id])).length;
-  const na = ids.filter((id) => isInvalid(ctx.hass.states[id])).length;
+  const sorted = [...ids].sort((x, y) => RANK[contactState(ctx, x)] - RANK[contactState(ctx, y)]);
+  const count = (k: keyof typeof RANK) => ids.filter((id) => contactState(ctx, id) === k).length;
+  const normal = count("normal");
+  const na = count("na");
   return html`<section class="glass card">
     <div class="row"><h2>${glyph("door", 20)}Doors and windows</h2>
-      <span class="n t2" style="font-size:12px">${open} open · ${ids.length - open - na} closed${na ? ` · ${na} n/a` : ""}</span></div>
+      <span class="n t2" style="font-size:12px">${count("open")} open · ${count("closed")} closed${normal ? ` · ${normal} normally open` : ""}${na ? ` · ${na} n/a` : ""}</span></div>
     <div class="slist">
       ${sorted.map((id) => {
         const s = ctx.hass.states[id];
-        const bad = isInvalid(s);
-        const o = !bad && isOpen(s);
-        const txt = !s ? "Not found" : bad ? "Unavailable" : formatState(ctx.hass, s);
-        return sRow(ctx, id, `${txt}${ext.has(id) ? " · exterior" : ""}`, bad ? "na" : o ? (ext.has(id) ? "warn" : "open") : "");
+        const k = contactState(ctx, id);
+        const txt = !s ? "Not found" : k === "na" ? "Unavailable" : formatState(ctx.hass, s);
+        return sRow(ctx, id, `${txt}${ext.has(id) ? " · exterior" : k === "normal" ? " · normal for this door" : ""}`, k === "na" ? "na" : k === "open" ? (ext.has(id) ? "warn" : "open") : "");
       })}
     </div>
   </section>`;
@@ -202,7 +208,7 @@ const camerasCard = (ctx: Ctx) => {
 export const renderSecurity = (ctx: Ctx) => {
   const alarm = stateObj(ctx.hass, ctx.config.entities?.alarm);
   const contacts = securityContacts(ctx);
-  const open = contacts.filter((id) => !isInvalid(ctx.hass.states[id]) && isOpen(ctx.hass.states[id])).length;
+  const open = contacts.filter((id) => contactState(ctx, id) === "open").length;
   const cams = houseCameraGroups(ctx.config).length;
   const parts = [
     alarm ? (isInvalid(alarm) ? "Alarm unavailable" : `Alarm ${formatState(ctx.hass, alarm).toLowerCase()}`) : "",
