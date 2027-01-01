@@ -8095,5 +8095,5 @@ Ka.customStrategies = Ka.customStrategies || [], Ka.customStrategies.some((e) =>
 	strategyType: "dashboard",
 	name: "ATLAS Home",
 	description: "Attention-first house dashboard with rooms, alerts and cameras.",
-	documentationURL: "https://github.com/robman2026/AttlasDashboard"
+	documentationURL: "https://github.com/bertolys/AttlasDashboard"
 }), console.info(`%c ATLAS HOME %c ${i} `, "background:#56E7C0;color:#14171C;font-weight:700", "background:#252A30;color:#F1F5FF");

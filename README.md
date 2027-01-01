@@ -40,7 +40,7 @@ Screenshots show the fictional demo house (`src/config/preset-demo.ts`) with moc
 
 ## Install (HACS custom repository)
 
-1. HACS > three dots > **Custom repositories** > add `https://github.com/robman2026/AttlasDashboard`, type **Dashboard**.
+1. HACS > three dots > **Custom repositories** > add `https://github.com/bertolys/AttlasDashboard`, type **Dashboard**.
 2. Download **ATLAS Home Dashboard**. HACS adds the resource `/hacsfiles/AttlasDashboard/atlas-home.js` (JavaScript module). If not, add it under Settings > Dashboards > three dots > Resources.
 3. Reload the browser.
 4. Settings > Dashboards > **Add dashboard** > Community dashboards > **ATLAS Home** (HA 2026.5 or newer).
