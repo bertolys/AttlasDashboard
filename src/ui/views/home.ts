@@ -1,10 +1,10 @@
 import { html, nothing, svg } from "lit";
 import type { Ctx } from "../context";
-import { formatState, isInvalid, isOpen, num, powerKw, stateObj, domainOf } from "../../data/hass";
+import { formatState, isInvalid, num, powerKw, stateObj, domainOf } from "../../data/hass";
 import { cameraOf, energyMeters, hasHeatPump, hasSecurity, hasSolar, roomById, roomLights, rooms } from "../../data/model";
 import { icon } from "../icons";
 import { fmtTemp, ownCards, roomTile } from "./common";
-import { cameraStill, securityContacts } from "./security";
+import { cameraStill, contactState, securityContacts } from "./security";
 import { presenceRow } from "./presence";
 import { weatherStrip } from "./weather";
 
@@ -119,9 +119,9 @@ const securityCard = (ctx: Ctx) => {
   const e = ctx.config.entities ?? {};
   const alarm = stateObj(ctx.hass, e.alarm);
   // Same list as the Security page: room contacts and covers plus the alert door lists, mailbox excluded.
-  const contacts = securityContacts(ctx).map((id) => ctx.hass.states[id]);
-  const valid = contacts.filter((s): s is NonNullable<typeof s> => !isInvalid(s));
-  const open = valid.filter((s) => isOpen(s)).length;
+  const contacts = securityContacts(ctx).map((id) => contactState(ctx, id));
+  const na = contacts.filter((k) => k === "na").length;
+  const open = contacts.filter((k) => k === "open").length;
   const tiles = (ctx.config.layout?.security_tiles ?? []).map((id) => roomById(ctx.config, id)).filter(Boolean);
   return html`<section class="glass card">
     <div class="row">
@@ -129,7 +129,7 @@ const securityCard = (ctx: Ctx) => {
         ? html`<button class="h2btn" @click=${() => ctx.go("security")}><h2>${icon("security", 20)}Security${icon("chevron", 14)}</h2></button>`
         : html`<h2>${icon("security", 20)}Security</h2>`}
       <button class="n t2" style="font-size:12px" @click=${() => e.alarm && ctx.moreInfo(e.alarm)}>
-        ${alarm ? (isInvalid(alarm) ? "Alarm unavailable" : formatState(ctx.hass, alarm)) : ""} · ${open} / ${valid.length} open${valid.length < contacts.length ? ` · ${contacts.length - valid.length} n/a` : ""}
+        ${alarm ? (isInvalid(alarm) ? "Alarm unavailable" : formatState(ctx.hass, alarm)) : ""} · ${open} / ${contacts.length - na} open${na ? ` · ${na} n/a` : ""}
       </button>
     </div>
     ${tiles.length

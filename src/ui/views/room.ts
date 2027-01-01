@@ -2,7 +2,7 @@ import { html, nothing } from "lit";
 import type { RoomConfig, RoomDeviceConfig } from "../../config/types";
 import type { Ctx } from "../context";
 import { isInvalid, num, stateObj, domainOf } from "../../data/hass";
-import { floorById, imageUrl, roomById, roomsOnFloor, rooms } from "../../data/model";
+import { floorById, imageUrl, isNormallyOpen, roomById, roomsOnFloor, rooms } from "../../data/model";
 import { icon, glyph } from "../icons";
 import { PRESS_DOMAINS, TOGGLE_DOMAINS, confirmCover, coverCan, coverFeatures, deviceLabel, glyphFor, kindOf, stateText, tapAction } from "../devices";
 import { fmtHum, fmtTemp, lightMood, ownCards } from "./common";
@@ -75,6 +75,12 @@ const pressHandlers = (ctx: Ctx, d: RoomDeviceConfig) => {
 const tileIcon = (d: RoomDeviceConfig, s: ReturnType<typeof stateObj>) =>
   d.icon ? html`<ha-icon .icon=${d.icon} style="--mdc-icon-size:20px"></ha-icon>` : glyph(glyphFor(d.entity, s));
 
+/** Tile state; a normally open door that is open looks neutral instead of amber. */
+const tileKind = (ctx: Ctx, id: string) => {
+  const k = kindOf(ctx.hass.states[id]);
+  return k === "open" && isNormallyOpen(ctx.config, id) ? "idle" : k;
+};
+
 /**
  * Cover tile (full width): state with position, plus Open / Stop / Close for the actions
  * the cover supports. Open and Close ask first for garage doors and gates (or confirm: true).
@@ -94,7 +100,7 @@ const coverTile = (ctx: Ctx, d: RoomDeviceConfig, ago: string) => {
   };
   const btn = (show: boolean, enabled: boolean, service: "open_cover" | "close_cover" | "stop_cover", verb: string) =>
     show ? html`<button class="sq" aria-label="${verb} ${name}" ?disabled=${!enabled} @click=${() => act(service, verb)}>${verb}</button>` : nothing;
-  return html`<div class="dev cover ${kindOf(s)}" title=${stampTitle(ctx.hass, s) || d.entity}>
+  return html`<div class="dev cover ${tileKind(ctx, d.entity)}" title=${stampTitle(ctx.hass, s) || d.entity}>
     <button class="dmain" @click=${() => ctx.moreInfo(d.entity)} @contextmenu=${(e: Event) => { e.preventDefault(); ctx.moreInfo(d.entity); }}>
       <span class="chipi">${tileIcon(d, s)}</span>
       <span class="txt"><b>${name}</b><span>${stateText(ctx.hass, s)}${pos}</span>${ago ? html`<small class="ago n">${ago}</small>` : nothing}</span>
@@ -112,7 +118,8 @@ const deviceTile = (ctx: Ctx, d: RoomDeviceConfig, lights: string[] = []) => {
   if (domainOf(d.entity) === "cover" && (f.open || f.close || f.stop)) return coverTile(ctx, d, ago);
   if (domainOf(d.entity) === "fan" && tapAction(d) === "toggle") return fanTile(ctx, d, ago, () => runTap(ctx, d), tileIcon(d, s));
   // A room light that is on gets the warm "lit" style, matching the photo glow.
-  const k = kindOf(s) === "on" && lights.includes(d.entity) ? "on lit" : kindOf(s);
+  const kind = tileKind(ctx, d.entity);
+  const k = kind === "on" && lights.includes(d.entity) ? "on lit" : kind;
   const h = pressHandlers(ctx, d);
   return html`<button class="dev ${k}" title=${stampTitle(ctx.hass, s) || d.entity}
     @pointerdown=${h.down} @pointerup=${h.up} @pointerleave=${h.up} @click=${h.click} @contextmenu=${h.context}>

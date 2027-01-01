@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run icons && npm run docs && tsc --noEmit && vite build",
     "screenshots": "node scripts/screenshots.mjs",
+    "check": "node dev/checks/run.mjs",
     "harness": "vite --config vite.dev.config.ts --open /dev/harness.html?view=home"
   },
   "dependencies": {

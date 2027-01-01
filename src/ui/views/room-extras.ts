@@ -3,10 +3,11 @@
 import { html, nothing } from "lit";
 import type { RoomConfig } from "../../config/types";
 import type { Ctx } from "../context";
-import { formatState, isInvalid, num, stateObj, domainOf } from "../../data/hass";
+import { formatState, friendlyName, isInvalid, num, stateObj, domainOf } from "../../data/hass";
 import { icon, glyph } from "../icons";
 import { deviceLabel, glyphFor } from "../devices";
-import { roomLightEntities } from "../../data/model";
+import { deviceName, roomLightEntities } from "../../data/model";
+import { occupiedBy } from "./common";
 import { hasVehicle, vehicleLock } from "./vehicle";
 import { fmtW, loadColor, roomWatts, saltPct, saltWarnBelow } from "./room-more";
 import { timeAgo } from "../time";
@@ -39,11 +40,17 @@ export const statusStrip = (ctx: Ctx, r: RoomConfig) => {
     return !s || s.state === "unavailable";
   }).length;
   const p = hasPrinter(r) ? num(ctx.hass, r.printer_progress) : undefined;
+  const occ = occupiedBy(ctx, r);
   return html`<div class="strip">
     <button class="schip ${alerts.length ? "warn" : "ok"}" @click=${() => ctx.go("alerts")}>
       ${alerts.length ? glyph("dot", 18) : html`<span class="okdot">✓</span>`}
       <span><b>${alerts.length ? `${alerts.length} alert${alerts.length > 1 ? "s" : ""}` : "All OK"}</b><small>${alerts.length ? alerts[0].title : "No alerts"}</small></span>
     </button>
+    ${occ
+      ? html`<button class="schip on occ" @click=${() => ctx.moreInfo(occ)}>
+          ${glyph("motion", 18)}<span><b>Occupied</b><small>${deviceName(ctx.config, occ) ?? friendlyName(ctx.hass, occ)} · ${timeAgo(ctx.hass, ctx.hass.states[occ].last_changed)}</small></span>
+        </button>`
+      : nothing}
     ${lights.length
       ? html`<button class="schip ${on.length ? "on" : ""}" title=${on.length ? "Turn the room lights off" : "Turn the room lights on"}
           @click=${() => ctx.call("homeassistant", on.length ? "turn_off" : "turn_on", { entity_id: on.length ? on : lights })}>

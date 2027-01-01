@@ -19,7 +19,7 @@ Public, anonymised summary of the approved ATLAS design. House-specific details 
 
 **Alerts:** groups Critical (red), Warning (amber), Info (lavender). Row: icon, title, meta, severity label, tap goes to the room. Empty groups hidden.
 
-**Rooms:** floor cards (level, name, room count, typical temperature, alert count); selected floor shows its room tiles (3 columns, 180 px rows).
+**Rooms:** floor cards (level, name, room count, typical temperature, alert count); selected floor shows its room tiles (3 columns, 180 px rows). A room whose motion or presence sensor is on gets an accent "Occupied" label before the light chip (icon only on the phone when a light chip and a badge are also shown); the room view shows it as a chip in the status strip.
 
 **Room:** breadcrumb Home > Floor > Room; large title with icon and badge; previous / next room on the floor. Left: Climate (temperature and humidity with bars, or "No temperature sensor"), Camera (16:9 slot, live on open, Live / Snapshot / Recordings, LIVE tag; privacy Reveal; compact "No camera"). Right: Devices (3 column grid; on = accent, open = amber, unavailable = dashed amber) on the darkened room image, tiles on frosted glass; a cover takes a full row with Open / Stop / Close (garage doors and gates confirm first; buttons below the name on the phone); an optional vehicle card below Devices (lock pill, image or drawn outline, values grid, action buttons); "Other rooms on <floor>" chips. Page background: the room image, blurred.
 

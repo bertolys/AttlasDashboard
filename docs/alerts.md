@@ -21,7 +21,7 @@ The Home banner counts critical + warning as "things need attention" and lists i
 | Temperature limit | value > `above`; stays active until value < `clear_below` | Warning, room badge "Too hot", temperature shown red | Room |
 | Temperature sensor unreadable | sensor missing, unavailable, unknown or non numeric | Warning | Room |
 | Exterior door | binary_sensor `on` or cover `open`/`opening` | Warning, room badge "<name> open" | Room |
-| Interior door | same as above | Info, room badge | Room |
+| Interior door | same as above, unless the door is in `normally_open_doors` | Info, room badge | Room |
 | Data quality | mapped entities (globals, room sensors, cameras, devices) that are `unavailable` or not found; names listed | Warning | Alerts view |
 | Incident report | critical + warning > 0; the alert lists the first incident titles | Warning | System page |
 | Incident report (minor only) | only minor > 0 | Info | System page |
@@ -36,6 +36,20 @@ The Home banner counts critical + warning as "things need attention" and lists i
 | Critical detector unreadable | unavailable or unknown | Warning | Room |
 
 Incident report counts come from the `summary` attribute (`critical`, `warning`, `minor`), else from top-level `critical` / `warning` / `minor` attributes (numbers or lists; lists are counted by length), else from the `incidents` list by severity.
+
+## Normally open doors
+
+For rooms whose door stands open unless someone uses them, list the door in `alerts.normally_open_doors`. Open is then its normal state:
+
+| | Open | Closed | Unavailable |
+| --- | --- | --- | --- |
+| Alert and room badge | none | none | reported by Data quality when it is a room device |
+| Device tile | neutral, says "Open" | neutral | unavailable style |
+| Security counts (Home card and page) | not counted as open | closed | n/a |
+
+- It wins over `interior_doors`. A door in `exterior_doors` keeps its warning, whatever this list says.
+- `rain_windows` is separate: a listed window still warns when it is open while it rains.
+- The door says nothing about who is in the room. The **Occupied** label comes only from the room's motion, occupancy or presence sensors (room option `occupancy_entities`, else the ones in the room's Devices) while one is `on`. No sensor, a clear sensor or an unavailable one: no label. ATLAS never claims that a room is empty.
 
 ## Hysteresis
 

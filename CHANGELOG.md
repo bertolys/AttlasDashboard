@@ -5,6 +5,9 @@ All notable changes. Every change to `src/` adds a line under **Unreleased** (en
 ## Unreleased
 
 ### Added
+- **Normally open doors** (`alerts.normally_open_doors`, Edit dashboard > Alerts): for rooms whose door stands open unless someone uses them. While such a door is open there is no alert and no room badge, its tile stays neutral (it still says "Open"), and the Home Security card and the Security page do not count it as open (the page lists it as "normal for this door"). It wins over Interior doors; a door that is also in Exterior doors keeps its warning. An unavailable door is still reported.
+- **Occupied** label on room tiles and in the room's status strip (with the sensor's name and time; tap opens it), only while a motion, occupancy or presence sensor of that room is on. Rooms without a sensor get no label, and a door never sets it. New room option `occupancy_entities` picks the sensors; empty uses the ones in the room's Devices. Demo house: the bathroom door is normally open, the living room is occupied.
+- Behaviour checks in the repository: `npm run check` (`dev/checks/`) tests door alerts and the Occupied label, and opens every view on desktop and phone.
 - Solar view (porting plan step 10, from the owner's FusionSolar card; new Edit dashboard tab **Solar**, `solar`):
   - live flow (Solar, House, Grid with direction) and gauges for solar (of `peak_power`), house, grid import / export and battery (charging / discharging);
   - today: generated, house, exported, imported, forecast, still expected, plus self-consumption (the sensor, or production minus export);

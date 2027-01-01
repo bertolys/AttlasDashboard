@@ -299,6 +299,7 @@ export const styles = css`
   .tile.mood.dark .glow, .devcard.mood.dark .devglow { background: rgba(10, 14, 24, 0.35); }
   .tile.mood.lit, .devcard.mood.lit { border-color: rgba(255, 191, 87, 0.55); box-shadow: 0 0 28px rgba(255, 180, 90, 0.22); }
   .lchip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+  .lchip.occ { background: rgba(20, 23, 28, 0.72); color: var(--atlas-accent); border-color: var(--atlas-accent-glow); }
   .lchip.dark { background: rgba(0, 0, 0, 0.55); color: var(--atlas-text2); }
   .lchip.part { background: rgba(255, 191, 87, 0.18); color: #ffd9a0; border-color: rgba(255, 191, 87, 0.45); }
   .lchip.lit { background: var(--atlas-warn); color: #2a1a00; }
@@ -710,6 +711,7 @@ export const styles = css`
     .vact span { display: none; }
     .vact { width: 44px; padding: 0; }
     .lchip { padding: 2px 7px; font-size: 10px; }
+    .lchip.occ.tight > span { display: none; } /* next to a light chip and a badge: icon only, else the room name is clipped */
     .tile .name, .tile .hum { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tile .info { flex: 1; }
     .camsec > .row { flex-wrap: wrap; }
